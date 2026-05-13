@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Dust · The MET Collection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<nav>
+  <div class="nav-logo">Digital Dust</div>
+</nav>
+
+<!-- Loading -->
+<div id="load">
+  <h1>Digital Dust</h1>
+  <div id="load-sub">Every particle is a real object — colored by where it was made, dimmed if no one's been allowed to see it online.</div>
+  <div id="load-track"><div id="load-bar"></div></div>
+  <div id="load-txt">Loading 28,622 objects…</div>
+</div>
+
+<!-- Canvas -->
+<canvas id="c"></canvas>
+
+<!-- FILTER BUTTON -->
+<button id="filter-btn" onclick="toggleFilterPanel()">Filter ›</button>
+
+<!-- FILTER PANEL -->
+<div id="filter-panel">
+  <div class="fp-head">
+    <span class="fp-title">Filter Field</span>
+    <button class="fp-clear" onclick="clearAllFilters()">Clear all</button>
+  </div>
+  <div class="fp-section">
+    <div class="fp-section-title">By Region · Color</div>
+    <div class="fp-chip-row">
+      <div class="fp-chip" data-ftype="color" data-fval="0" onclick="toggleChip(this,0,'color')" style="color:var(--am)"><span class="fp-dot" style="background:var(--am)"></span>American</div>
+      <div class="fp-chip" data-ftype="color" data-fval="1" onclick="toggleChip(this,1,'color')" style="color:var(--af)"><span class="fp-dot" style="background:var(--af)"></span>African</div>
+      <div class="fp-chip" data-ftype="color" data-fval="2" onclick="toggleChip(this,2,'color')" style="color:var(--me)"><span class="fp-dot" style="background:var(--me)"></span>Mesoamerica</div>
+      <div class="fp-chip" data-ftype="color" data-fval="3" onclick="toggleChip(this,3,'color')" style="color:var(--sa)"><span class="fp-dot" style="background:var(--sa)"></span>S. America</div>
+      <div class="fp-chip" data-ftype="color" data-fval="4" onclick="toggleChip(this,4,'color')" style="color:var(--nn)"><span class="fp-dot" style="background:var(--nn)"></span>Indig. N. Am.</div>
+      <div class="fp-chip" data-ftype="color" data-fval="5" onclick="toggleChip(this,5,'color')" style="color:var(--oc)"><span class="fp-dot" style="background:var(--oc)"></span>Oceania</div>
+      <div class="fp-chip" data-ftype="color" data-fval="6" onclick="toggleChip(this,6,'color')" style="color:var(--as)"><span class="fp-dot" style="background:var(--as)"></span>Asia</div>
+      <div class="fp-chip" data-ftype="color" data-fval="7" onclick="toggleChip(this,7,'color')" style="color:var(--ot)"><span class="fp-dot" style="background:var(--ot)"></span>Other</div>
+    </div>
+  </div>
+  <div class="fp-section">
+    <div class="fp-section-title">By Wing</div>
+    <div class="fp-toggle-row">
+      <button class="fp-toggle" data-ftype="wing" data-fval="AM" onclick="toggleWing(this,'AM')">American Wing</button>
+      <button class="fp-toggle" data-ftype="wing" data-fval="RK" onclick="toggleWing(this,'RK')">Rockefeller</button>
+    </div>
+  </div>
+  <div class="fp-section">
+    <div class="fp-section-title">By Visibility</div>
+    <div class="fp-toggle-row">
+      <button class="fp-toggle" data-ftype="vis" data-fval="imaged" onclick="toggleVis(this,'imaged')">Has Image</button>
+      <button class="fp-toggle" data-ftype="vis" data-fval="none" onclick="toggleVis(this,'none')">No Image</button>
+    </div>
+    <div style="font-size:7px;letter-spacing:.1em;color:rgba(245,239,230,.28);margin-top:8px;line-height:1.6;display:flex;align-items:flex-start;gap:6px"><div style="width:7px;height:7px;background:rgba(255,250,240,.85);border-radius:50%;flex-shrink:0;margin-top:2px;box-shadow:0 0 5px rgba(255,250,240,.5)"></div>White orbs = curatorial highlights — objects the MET designates as collection masterworks</div>
+  </div>
+  <div class="fp-section">
+    <div class="fp-section-title">By Type</div>
+    <div class="fp-toggle-row">
+      <button class="fp-toggle" data-ftype="type" data-fval="highlight" onclick="toggleType(this,'highlight')">★ Highlights</button>
+      <button class="fp-toggle" data-ftype="type" data-fval="standard" onclick="toggleType(this,'standard')">Standard</button>
+    </div>
+  </div>
+  <div class="fp-count" id="fp-count">28,622 objects shown</div>
+</div>
+
+<!-- 360° SCRUBBER -->
+<div id="scrubber-wrap">
+  <span id="scrubber-label">360° View</span>
+  <input type="range" id="scrubber" min="0" max="360" value="180" step="0.5" oninput="onScrubberInput(this)">
+  <span id="scrubber-deg">0°</span>
+  <button id="scrubber-reset" onclick="resetScrubber()">Reset</button>
+</div>
+
+<!-- Simple hover card -->
+<div id="card">
+  <div class="ci">
+    <div class="cimg" id="cimgw"><span id="cicon">🏛</span><img id="cimg" alt=""></div>
+    <div class="cb">
+      <div class="cd" id="cdept"></div>
+      <div class="ct" id="ctitle"></div>
+      <div class="cm"><span id="cartist"></span><span id="cdate"></span><span id="cculture"></span></div>
+      <div class="cv">
+        <span class="cvt" id="cvis"></span>
+        <a class="cl" id="clink" href="#" target="_blank" rel="noopener">View at The Met →</a>
+      </div>
+      <div class="card-click-hint">Click for full analytics →</div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL ANALYTICS MODAL -->
+<div id="anal-overlay" onclick="if(event.target===this)closeAnalytics()">
+  <div id="anal">
+    <button id="anal-close" onclick="closeAnalytics()">Close ✕</button>
+    <div class="anal-l">
+      <div class="anal-img">
+        <img id="anal-img-tag" alt="" style="display:none">
+        <div class="noimg" id="anal-noimg">
+          <div class="nx">∅</div>
+          <div class="nt">No image in digital collection</div>
+        </div>
+      </div>
+      <div class="anal-meta">
+        <div class="anal-wing" id="anal-wing">
+          <div class="wd"></div>
+          <span id="anal-wing-t">—</span>
+        </div>
+        <div class="anal-title" id="anal-title">—</div>
+        <div class="anal-row" id="anal-artist"></div>
+        <div class="anal-row" id="anal-date"></div>
+        <div class="anal-row" id="anal-culture"></div>
+        <div class="anal-row" id="anal-medium"></div>
+        <a class="anal-link" id="anal-link" href="#" target="_blank" rel="noopener">View on metmuseum.org →</a>
+      </div>
+    </div>
+    <div class="anal-r">
+      <div class="anal-h">Object Analytics</div>
+      <div class="anal-sub">
+        <span id="anal-id">—</span>
+      </div>
+
+      <!-- ① CULTURAL VISIBILITY — moved to top -->
+      <div class="anal-tier-section" id="anal-tier-section" style="margin-bottom:20px;padding:14px 16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:2px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <h4 style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,239,230,.5);margin:0">Cultural Visibility · how this culture ranks</h4>
+          <span id="anal-tier-rank-badge" style="font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border:1px solid rgba(201,168,76,.3);color:rgba(201,168,76,.8);border-radius:1px;white-space:nowrap"></span>
+        </div>
+        <div class="anal-tier-bar-wrap">
+          <div class="anal-tier-track">
+            <div class="anal-tier-fill" id="anal-tier-fill" style="width:0%"></div>
+            <div class="anal-tier-marker" id="anal-tier-marker" style="left:0%"></div>
+          </div>
+        </div>
+        <div class="anal-tier-labels"><span>0% imaged</span><span>50%</span><span>100%</span></div>
+        <div class="anal-tier-note" id="anal-tier-note"></div>
+      </div>
+
+      <!-- ② COLLECTION POSITION VENN — right after cultural visibility -->
+      <div style="margin:0 0 20px;padding:14px 16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:2px">
+        <h4 style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,239,230,.5);margin-bottom:6px">Where this object sits · digitally visible or not?</h4>
+        <div style="font-size:10px;color:rgba(245,239,230,.35);margin-bottom:10px;font-style:italic;font-family:'Cormorant Garamond',serif">The left circle = objects in this wing. The right circle = objects with a digital image. The dot shows where this object lands.</div>
+        <canvas id="anal-venn" style="width:100%;height:130px;display:block"></canvas>
+        <div style="font-size:10px;color:rgba(245,239,230,.45);margin-top:8px;line-height:1.7;font-style:italic;font-family:'Cormorant Garamond',serif" id="anal-venn-note"></div>
+      </div>
+
+      <!-- Top country highlight -->
+      <div id="anal-top-country" style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.025);border-radius:2px;margin-bottom:18px;border-left:2px solid rgba(201,168,76,.3)">
+        <div style="font-size:26px;line-height:1" id="anal-top-flag">🌍</div>
+        <div>
+          <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(201,168,76,.55);margin-bottom:3px">Top engaging country</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--cream);line-height:1.2" id="anal-top-country-name">—</div>
+          <div style="font-size:9px;color:rgba(245,239,230,.38);margin-top:2px" id="anal-top-country-pct">—</div>
+        </div>
+      </div>
+      <div class="anal-kpi">
+        <div class="kpi-card">
+          <div class="kpi-v" id="anal-views">—</div>
+          <div class="kpi-l">12-month views</div>
+          <div class="kpi-d" id="anal-views-d">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-v" id="anal-downloads">—</div>
+          <div class="kpi-l">Image downloads</div>
+          <div class="kpi-d" id="anal-downloads-d">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-v" id="anal-search">—</div>
+          <div class="kpi-l">Search referrals</div>
+          <div class="kpi-d" id="anal-search-d">—</div>
+        </div>
+      </div>
+      <div class="anal-cmp">
+        <h4>This object vs wing averages · 12-month views</h4>
+        <div class="anal-bar-row">
+          <div class="anal-bar-lab"><span>This object</span><b id="anal-lbl-self">—</b></div>
+          <div class="anal-bar"><div class="anal-bar-fill" id="anal-bar-self" style="width:0%"></div></div>
+        </div>
+        <div class="anal-bar-row">
+          <div class="anal-bar-lab"><span>American Wing · avg / object</span><b id="anal-lbl-am">—</b></div>
+          <div class="anal-bar"><div class="anal-bar-fill" id="anal-bar-am" style="width:0%;background:var(--am)"></div></div>
+        </div>
+        <div class="anal-bar-row">
+          <div class="anal-bar-lab"><span>Rockefeller Wing · avg / object</span><b id="anal-lbl-rock">—</b></div>
+          <div class="anal-bar"><div class="anal-bar-fill" id="anal-bar-rock" style="width:0%;background:var(--af)"></div></div>
+        </div>
+      </div>
+      <div class="anal-pct" id="anal-percentile">—</div>
+      <div class="anal-spark">
+        <h4>Weekly views · last 12 weeks</h4>
+        <svg id="anal-sparkline" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+      </div>
+      <!-- Country engagement -->
+      <div style="margin:18px 0 24px">
+        <h4 style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,239,230,.5);margin-bottom:14px">Top countries engaging with this collection region</h4>
+        <div id="anal-country-bars" style="display:flex;flex-direction:column;gap:7px"></div>
+        <div style="font-size:9px;color:rgba(245,239,230,.28);margin-top:8px;font-style:italic;font-family:'Cormorant Garamond',serif" id="anal-country-note"></div>
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+<!-- Open story -->
+<button id="sopenBtn" onclick="openStory()">Read the Analysis ›</button>
+<button id="methodBtn" onclick="openMethod()">Making &amp; Method ›</button>
+<button id="sclose" onclick="closeStory()">← Back to Collection</button>
+<div id="snav"></div>
+
+<!-- SCROLL STORY -->
+<div id="story">
+
+  <div class="ch ch-0" id="ch0">
+    <div class="ch-inner">
+      <div class="ch-num"><div class="ch-num-line"></div>The Question</div>
+      <div class="ch-h">What does it mean to be<br>held — but not seen?</div>
+      <div class="ch-p">The Metropolitan Museum of Art maintains two collections under a single institutional identity. The <strong>American Wing</strong> comprises paintings, silver, furniture, and decorative arts from the United States and Europe — objects largely continuous with the canon of Western art history. The <strong>Michael C. Rockefeller Wing</strong> holds arts of Africa, Oceania, and the Americas — objects acquired through a different colonial logic, classified under a different epistemological framework, and, as this analysis demonstrates, treated under a different regime of digital visibility.</div>
+      <div class="ch-p">Both wings occupy landmark galleries. Both draw millions of visitors annually. But when you query the MET's own digital collection — its open access API, its public-facing image database, the primary interface through which a researcher in Lagos or a student in Jakarta encounters these holdings — one of these wings is structurally, systematically, <strong>almost entirely absent.</strong></div>
+      <div class="ch-p">We analyzed <strong>28,622 objects</strong> across both wings using the MET's open access API. Every particle you just observed in the universe behind this screen corresponds to a real accession number — colored by geographic origin, dimmed if its image has been withheld from the public digital record. What we found is not a gap. It is a structure. It does not appear accidental. It appears <strong>infrastructural.</strong></div>
+    </div>
+  </div>
+
+  <div class="ch ch-1" id="ch1">
+    <div class="ch-inner">
+      <div class="ch-num"><div class="ch-num-line"></div>The Numbers</div>
+      <div class="pull split"><span>68%</span> vs <span>12%</span></div>
+      <div class="ch-h">The visibility gap, quantified</div>
+      <div class="ch-p">Of all objects in the American Wing, <strong>68% carry a primary image in the digital collection.</strong> Of African objects in the Rockefeller Wing — the masks, the ancestor figures, the ceremonial sculptures — only <strong>12% do.</strong> The remaining 88% persist as accession numbers, acquisition dates, and sparse catalog entries. No image. No representational presence in the institution's primary public interface.</div>
+      <div class="cmp" id="cmp-anim">
+        <div class="cmp-row">
+          <div class="cmp-lbl">American Wing<span>17,250 objects</span></div>
+          <div class="cmp-track"><div class="cmp-fill am" style="width:0%" data-w="68">68%</div><div class="cmp-rest">32% no image</div></div>
+        </div>
+        <div class="cmp-row" style="margin-top:12px">
+          <div class="cmp-lbl">Rockefeller — African<span>3,542 objects</span></div>
+          <div class="cmp-track"><div class="cmp-fill af" style="width:0%" data-w="12">12%</div><div class="cmp-rest">88% no image</div></div>
+        </div>
+        <div class="cmp-row" style="margin-top:12px">
+          <div class="cmp-lbl">Rockefeller — Oceania<span>911 objects</span></div>
+          <div class="cmp-track"><div class="cmp-fill oc" style="width:0%" data-w="5">5%</div><div class="cmp-rest">95% no image</div></div>
+        </div>
+        <div class="cmp-row" style="margin-top:12px">
+          <div class="cmp-lbl">Rockefeller — SE Asia &amp; Indonesia<span>751 objects</span></div>
+          <div class="cmp-track"><div class="cmp-fill as" style="width:0%" data-w="10">10%</div><div class="cmp-rest">90% no image</div></div>
+        </div>
+        <div class="cmp-row" style="margin-top:12px">
+          <div class="cmp-lbl">Rockefeller — Mesoamerica<span>1,558 objects</span></div>
+          <div class="cmp-track"><div class="cmp-fill me" style="width:0%" data-w="98">98%</div><div class="cmp-rest">2% no image</div></div>
+        </div>
+        <div class="cmp-row" style="margin-top:12px">
+          <div class="cmp-lbl">Rockefeller — Andes &amp; S. America<span>3,886 objects</span></div>
+          <div class="cmp-track"><div class="cmp-fill sa" style="width:0%" data-w="94">94%</div><div class="cmp-rest">6% no image</div></div>
+        </div>
+      </div>
+      <div class="ch-p">The internal variance within the Rockefeller Wing is analytically significant: pre-Columbian objects approach near-total digital visibility, while African and Oceanic collections remain in near-total digital obscurity. African art is <strong>~6× less likely</strong> to carry an online image than American art; Oceanic art <strong>~14× less likely</strong>. These are not rounding errors. They describe a differential institutional investment that operates — and compounds — at the cultural-group level.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-2" id="ch2">
+    <div class="ch-inner">
+      <div class="ch-num"><div class="ch-num-line"></div>Culture by Culture</div>
+      <div class="ch-h">Within African collections,<br>the gap deepens</div>
+      <div class="ch-p">The 12% aggregate figure is itself a distortion — a statistical artifact produced by distributing a small number of well-imaged collections across a larger mass of invisible ones. Disaggregated by culture, the picture is considerably more stark. Visibility rates do not cluster around 12%. They cluster near zero, with a few exceptional outliers — most notably the Edo peoples of Benin — pulling the mean upward.</div>
+      <div class="cult-grid" id="af-cult-grid"></div>
+      <div class="ch-p" style="margin-top:8px">Nine distinct cultural groups have <strong>zero objects with online images,</strong> despite in several cases holding dozens or hundreds of accessions. Four of those cultures contain objects the MET has internally designated as collection highlights — among its most curatorially significant works. They are marked within the institution's own systems as exceptional. They are invisible to everyone outside it.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-3" id="ch3">
+    <div class="ch-inner">
+      <div class="ch-num"><div class="ch-num-line"></div>The Asmat Paradox</div>
+      <div class="pull red">617<br><span style="font-size:.35em;opacity:.7">objects</span></div>
+      <div class="ch-h">617 objects. Zero images.<br>One designated highlight.</div>
+      <div class="asmat-box">
+        <div class="asmat-nums">
+          <div class="an-item"><div class="an-num" style="color:var(--af)">617</div><div class="an-lbl">Asmat objects held</div></div>
+          <div class="an-item"><div class="an-num" style="color:rgba(255,255,255,.15)">0</div><div class="an-lbl">Online images</div></div>
+        </div>
+        <div class="ch-p" style="margin:0">The Asmat people of Papua, Indonesia hold more objects in the Rockefeller Wing than the Moche, the Maya, or the Inca. Their material culture — carved bis poles, shields, drums, paddles — comprises one of the most substantial Oceanic holdings in any North American institution. One Asmat work has been designated a collection highlight by the MET's own curatorial staff. None has been photographed for the digital collection.</div>
+      </div>
+      <div class="ch-p" style="margin-top:16px">The Asmat case is analytically useful precisely because it forecloses certain exculpatory narratives. These are not obscure accessions in storage. They are not minor acquisitions without institutional context. They are <strong>acknowledged by the institution itself</strong> as works of exceptional significance — and they remain, despite that acknowledgment, photographically excluded from the public record. The gap is not about importance. It is about which objects the institution's photographic infrastructure has been directed to serve.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-4" id="ch4">
+    <div class="ch-inner">
+      <div class="ch-num"><div class="ch-num-line"></div>The Internal Contrast</div>
+      <div class="ch-h">Within a single wing:<br>full visibility for some,<br>structural absence for others</div>
+      <div class="ch-p">The Rockefeller Wing houses both of these realities simultaneously. Pre-Columbian cultures from the Americas have been digitized with near-total comprehensiveness. The African collections, with equivalent or larger holdings and equivalent curatorial status, occupy the same physical building, often the same exhibition corridors, but a categorically different position in the institution's digital infrastructure.</div>
+      <table class="contrast-table">
+        <tr><th>Culture</th><th>Objects</th><th>Imaged</th><th>Visibility</th></tr>
+        <tr><td class="cu">Moche (Peru)</td><td>663</td><td>662</td><td class="hi">99.8%</td></tr>
+        <tr><td class="cu">Paracas (Peru)</td><td>394</td><td>394</td><td class="hi">100%</td></tr>
+        <tr><td class="cu">Mexica / Aztec</td><td>97</td><td>97</td><td class="hi">100%</td></tr>
+        <tr><td class="cu">Nasca (Peru)</td><td>181</td><td>178</td><td class="hi">98%</td></tr>
+        <tr><td style="border-top:1px solid rgba(212,94,60,.2)"></td><td></td><td></td><td></td></tr>
+        <tr><td class="cu">Yoruba peoples</td><td>167</td><td>10</td><td class="lo">6%</td></tr>
+        <tr><td class="cu">Asmat people</td><td>617</td><td>0</td><td class="lo">0%</td></tr>
+        <tr><td class="cu">Kuba peoples</td><td>101</td><td>0</td><td class="lo">0%</td></tr>
+        <tr><td class="cu">Dogon peoples</td><td>131</td><td>20</td><td class="lo">15%</td></tr>
+        <tr><td class="cu">Fon peoples</td><td>110</td><td>2</td><td class="lo">2%</td></tr>
+      </table>
+      <div class="ch-p" style="margin-top:16px">These cultures coexist within the same institutional perimeter, the same acquisition history, the same administrative structure. The divergence in their digital treatment cannot be attributed to collection size, object age, conservation challenges, or curatorial obscurity. It reflects a differential allocation of photographic and digitization resources — one that maps, with uncomfortable precision, onto the hierarchies that have historically characterized ethnographic collecting as a discipline.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-5" id="ch5">
+    <div class="ch-inner" style="max-width:900px">
+      <div class="ch-num"><div class="ch-num-line"></div>The Engagement Consequence</div>
+      <div class="ch-h">Invisibility compounds:<br>digital exclusion → engagement exclusion</div>
+      <div class="ch-p">Digital visibility is not merely symbolic. It is the primary mechanism through which museum collections generate ongoing epistemic circulation — image searches, academic citations, social media posts, classroom use, Wikipedia illustration, derivative scholarship. An object without an online image is effectively excised from this circulatory system. It cannot be found through reverse image search. It accrues no network effects.</div>
+      <div id="engagement-gap-chart" style="margin:28px 0;position:relative">
+        <canvas id="eng-canvas" style="width:100%;height:340px;display:block;border-radius:2px"></canvas>
+        <div id="eng-tip" style="position:absolute;opacity:0;pointer-events:none;background:rgba(0,0,0,.95);border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:2px;font-size:11px;color:var(--cream);max-width:220px;line-height:1.7;transition:opacity .15s;z-index:10"></div>
+      </div>
+      <div class="ch-p">The engagement data above compares average 12-month page views for imaged vs. un-imaged objects across six collection groups. Each pair of bars represents one cultural region: the solid bar shows objects <em>with</em> a digital image; the faint bar shows objects <em>without</em>. <strong>American Wing objects</strong> (cobalt) consistently attract the highest engagement — driven primarily by US, UK, and Western European visitors searching for decorative arts and paintings. <strong>Mesoamerican and South American objects</strong> draw strong interest from Mexican, Peruvian, and broader Latin American audiences, as well as academic users across North America. <strong>African and Oceanic holdings</strong> (orange) show a stark drop — not because of lower global interest in those cultures, but because without images, they cannot be found. Nigerian and Indonesian researchers querying the API for objects from their own heritage encounter accession numbers and blank image fields. <strong>SE Asian objects</strong> show a similar pattern: the collections are substantial, but the engagement gap between imaged and un-imaged is 82% on average.</div>
+      <div class="ch-p">The engagement data illustrates that the visibility gap does not merely correlate with an engagement gap — it <strong>determines</strong> one. Objects without images receive, on average, 82% fewer page views, 94% fewer image downloads, and 76% fewer external search referrals than imaged objects in the same collection. The digital collection mirrors and amplifies the physical biases — but at global scale, and with algorithmic permanence.</div>
+      <div class="ch-p" style="color:rgba(245,239,230,.4);font-size:.92rem">The compounding effect is generational: an object invisible in 2005 failed to enter early digital indexes; absent from those indexes, it failed to accrue citations and links; absent from citation networks, it is less likely to be discovered and photographed now. Structural invisibility is self-reinforcing over time.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-6" id="ch6">
+    <div class="ch-inner" style="max-width:900px">
+      <div class="ch-num"><div class="ch-num-line"></div>Geographic Metadata as Proxy</div>
+      <div class="ch-h">Objects with &amp; without<br>geographic provenance</div>
+      <div class="ch-p">Geographic metadata — the assignment of a culture, country, or region of origin — is not a neutral cataloguing decision. It determines whether an object can be found through regional or cultural search queries. Each square below represents approximately <strong>150 objects</strong>. Filled squares carry regional metadata; empty squares are objects unmoored from any geographic record.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:28px 0">
+        <div>
+          <div style="font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--am);margin-bottom:12px">American Wing · 18,793 objects</div>
+          <canvas id="waffle-am" style="width:100%;aspect-ratio:1;display:block"></canvas>
+          <div id="waffle-am-legend" style="margin-top:10px;font-size:9px;color:rgba(245,239,230,.4);line-height:1.9"></div>
+        </div>
+        <div>
+          <div style="font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--af);margin-bottom:12px">Rockefeller Wing · 11,384 objects</div>
+          <canvas id="waffle-rock" style="width:100%;aspect-ratio:1;display:block"></canvas>
+          <div id="waffle-rock-legend" style="margin-top:10px;font-size:9px;color:rgba(245,239,230,.4);line-height:1.9"></div>
+        </div>
+      </div>
+      <div class="ch-p">The American Wing's unattributed objects are overwhelmingly decorative or commercial goods — coins, furnishings, export wares — produced for markets rather than communities. The Rockefeller Wing's geographic gaps operate differently: objects with no assigned culture, no country of origin, no place in any cartographic record. Notably, all 8 Rockefeller objects entirely lacking region data also carry zero online images. The absence of geographic attribution and the absence of photographic representation co-occur with structural regularity.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-7" id="ch7">
+    <div class="ch-inner" style="max-width:960px">
+      <div class="ch-num"><div class="ch-num-line"></div>Territories of Collection</div>
+      <div class="ch-h">Cultures mapped by<br>collection weight and visibility</div>
+      <div class="ch-p">Each territory below represents a distinct cultural attribution. Area encodes object count; color encodes image visibility rate. The result is a cartography of institutional prioritization rendered at the cultural-group level. Hover any territory to inspect it.</div>
+      <div class="ch-p" style="border-left:2px solid rgba(201,168,76,.3);padding-left:16px;color:rgba(245,239,230,.45);font-size:.95rem">"The digital is not a neutral extension of the physical museum. It is a new site of representation — one that carries with it all the prior decisions about what deserves to be shown, to whom, and in what form." — Jenny Kidd, <em>Museums in the New Mediascape</em> (2014)</div>
+      <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="viz-tab act" data-vtab="am" onclick="switchVoronoi('am')">American Wing</button>
+        <button class="viz-tab" data-vtab="rock" onclick="switchVoronoi('rock')">Rockefeller Wing</button>
+      </div>
+      <div id="voronoi-am" style="position:relative;border-radius:2px;overflow:visible">
+        <canvas id="vor-canvas-am" style="width:100%;height:500px;border-radius:2px;cursor:crosshair;display:block"></canvas>
+        <div id="vor-tip-am" style="position:absolute;opacity:0;transition:opacity .15s;pointer-events:none;background:rgba(0,0,0,.95);border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:2px;font-size:11px;color:var(--cream);max-width:210px;line-height:1.7;z-index:10"></div>
+      </div>
+      <div id="voronoi-rock" style="display:none;position:relative;border-radius:2px;overflow:visible">
+        <canvas id="vor-canvas-rock" style="width:100%;height:500px;border-radius:2px;cursor:crosshair;display:block"></canvas>
+        <div id="vor-tip-rock" style="position:absolute;opacity:0;transition:opacity .15s;pointer-events:none;background:rgba(0,0,0,.95);border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:2px;font-size:11px;color:var(--cream);max-width:210px;line-height:1.7;z-index:10"></div>
+      </div>
+      <div style="display:flex;gap:22px;margin-top:14px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,239,230,.4)"><div style="width:12px;height:12px;background:rgba(77,184,136,.72);border-radius:1px"></div>High visibility (≥50%)</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,239,230,.4)"><div style="width:12px;height:12px;background:rgba(201,168,76,.65);border-radius:1px"></div>Partial (15–49%)</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,239,230,.4)"><div style="width:12px;height:12px;background:rgba(212,94,60,.65);border-radius:1px"></div>Low (1–14%)</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,239,230,.4)"><div style="width:12px;height:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:1px"></div>Zero images</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CH 8: Visibility Spectrum — redesigned as HTML lollipop/dot matrix -->
+  <div class="ch ch-8" id="ch8">
+    <div class="ch-inner" style="max-width:960px">
+      <div class="ch-num"><div class="ch-num-line"></div>The Visibility Spectrum</div>
+      <div class="ch-h">Every culture, ranked<br>by digital presence</div>
+      <div class="ch-p">Each row below is a culture. The line spans from <em>zero</em> to <em>full visibility</em>. The circle sits where that culture actually lands — and its size encodes how many objects are held. The pattern is not gradual. It is <strong>bimodal</strong>: a tight cluster near 100%, a dead zone near zero, and the boundary between them maps almost exactly onto the line between Western / pre-Columbian and African / Oceanic holdings.</div>
+      <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="viz-tab act" data-smode="all" onclick="switchSpectrumDom(this,'all')">All Cultures</button>
+        <button class="viz-tab" data-smode="rock" onclick="switchSpectrumDom(this,'rock')">Rockefeller Only</button>
+        <button class="viz-tab" data-smode="am" onclick="switchSpectrumDom(this,'am')">American Only</button>
+      </div>
+      <div id="spectrum-dom" style="display:flex;flex-direction:column;gap:5px;max-height:520px;overflow-y:auto;padding-right:8px"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:18px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,239,230,.25)">
+        <div style="height:1px;flex:1;background:rgba(255,255,255,.06)"></div> 0% <div style="flex:4;height:1px;background:rgba(255,255,255,.06)"></div> 50% <div style="flex:4;height:1px;background:rgba(255,255,255,.06)"></div> 100% imaged <div style="height:1px;flex:1;background:rgba(255,255,255,.06)"></div>
+      </div>
+      <div class="ch-p" style="margin-top:18px">The Asmat (617 objects, 0% visible) outranks the Mexica (97 objects, 100% visible) by a factor of six in collection volume, yet is wholly absent from the digital record. The structural pattern requires an institutional account — not an object-by-object one.</div>
+    </div>
+  </div>
+
+  <div class="ch ch-9" id="ch9">
+    <div class="ch-inner">
+      <div class="ch-num"><div class="ch-num-line"></div>What Comes Next</div>
+      <div class="ch-h">Digital exclusion<br>compounds physical exclusion</div>
+      <div class="ch-p">Physical museum space has always been unequally distributed. Western art fills more rooms, receives better lighting, commands more interpretive wall text, anchors more permanent collection galleries. These asymmetries are well-documented in museum studies. What digital space was supposed to offer was a corrective — an effectively infinite and costless medium in which every held object could be represented with equal fidelity, regardless of where it sat in the physical gallery hierarchy.</div>
+      <div class="ch-p">It has not functioned this way. <strong>The digital collection mirrors and extends the biases of the physical one</strong> — and in some respects amplifies them. A painting on a gallery wall remains visible to gallery visitors. An object invisible in the digital collection is invisible to everyone who does not visit in person: every researcher relying on API access, every student conducting image-based research, every Wikipedia editor seeking a freely licensed photograph, every algorithm training on museum data. Digital invisibility has a global reach that physical placement does not.</div>
+      <div class="ch-p" style="border-left:2px solid rgba(201,168,76,.3);padding-left:16px;color:rgba(245,239,230,.45);font-size:.95rem">Jenny Kidd, writing on digital heritage and the politics of representation, argues that the move online gave institutions an opportunity to challenge inherited hierarchies — but that most have instead "reproduced the selective logics of their analogue predecessors, embedding those selections into infrastructures that are harder to see and therefore harder to contest." The infrastructural nature of digital absence is precisely what makes it so durable: unlike a curatorial label that can be rewritten, an absent image leaves no text to argue with. It simply does not appear. (<em>Representation</em>, Routledge, 2003)</div>
+      <div class="ch-p" style="color:rgba(245,239,230,.35);font-size:.9rem">Data source: MET Open Access API (collection metadata). 28,622 objects · 8 regions · visibility gap mapped and quantified, culture by culture.</div>
+    </div>
+  </div>
+
+</div><!-- /story -->
+
+<!-- METHODOLOGY OVERLAY -->
+<div id="method-overlay" onclick="if(event.target===this)closeMethod()" style="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.86);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:28px">
+  <div id="method-panel" style="width:min(900px,96vw);max-height:90vh;background:linear-gradient(160deg,rgba(5,2,9,.97),rgba(0,0,0,.99));border:1px solid rgba(255,255,255,.08);border-radius:3px;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,.9);transform:translateY(22px) scale(.97);transition:transform .38s cubic-bezier(.2,.9,.3,1)">
+
+    <button onclick="closeMethod()" style="position:sticky;top:18px;float:right;margin:18px 24px 0 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(245,239,230,.5);font-size:9px;letter-spacing:.22em;text-transform:uppercase;padding:7px 13px;cursor:pointer;font-family:'Raleway',sans-serif;transition:all .2s;z-index:10" onmouseover="this.style.color='rgba(245,239,230,.9)'" onmouseout="this.style.color='rgba(245,239,230,.5)'">Close ✕</button>
+
+    <div style="padding:44px 50px 56px">
+
+      <!-- Header -->
+      <div style="font-family:'Raleway',sans-serif;font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:rgba(201,168,76,.4);margin-bottom:16px;display:flex;align-items:center;gap:12px"><div style="height:1px;width:36px;background:rgba(201,168,76,.25)"></div>Making &amp; Methodology</div>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,4vw,3.1rem);font-weight:600;line-height:1.08;margin-bottom:12px;color:var(--cream)">How this was built</h2>
+      <p style="font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(245,239,230,.45);font-size:1.05rem;line-height:1.9;max-width:620px;margin-bottom:52px">Every design choice here was a deliberate act of translation — turning six hours of API calls and a BigQuery join into something that might make a person feel the weight of a number.</p>
+
+      <!-- ── SECTION I: PIPELINE ── -->
+      <div style="margin-bottom:56px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:36px;height:36px;border:1px solid rgba(201,168,76,.28);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold);flex-shrink:0">I</div>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;color:var(--cream)">The Data Pipeline</h3>
+        </div>
+
+        <!-- Step flow diagram -->
+        <div style="display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;align-items:center;gap:0;margin-bottom:24px">
+          <div style="background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.18);padding:16px 14px;text-align:center">
+            <div style="font-size:18px;margin-bottom:6px">🏛</div>
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Step 1</div>
+            <div style="font-size:10px;color:rgba(245,239,230,.7);line-height:1.5">MET API<br>/departments</div>
+          </div>
+          <div style="text-align:center;color:rgba(201,168,76,.3);font-size:16px">→</div>
+          <div style="background:rgba(31,77,217,.06);border:1px solid rgba(31,77,217,.18);padding:16px 14px;text-align:center">
+            <div style="font-size:18px;margin-bottom:6px">📋</div>
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--am);margin-bottom:4px">Step 2</div>
+            <div style="font-size:10px;color:rgba(245,239,230,.7);line-height:1.5">Collect IDs<br>per wing</div>
+          </div>
+          <div style="text-align:center;color:rgba(201,168,76,.3);font-size:16px">→</div>
+          <div style="background:rgba(255,122,26,.06);border:1px solid rgba(255,122,26,.18);padding:16px 14px;text-align:center">
+            <div style="font-size:18px;margin-bottom:6px">⚙️</div>
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--af);margin-bottom:4px">Step 3</div>
+            <div style="font-size:10px;color:rgba(245,239,230,.7);line-height:1.5">Fetch &amp; classify<br>28,622 objects</div>
+          </div>
+          <div style="text-align:center;color:rgba(201,168,76,.3);font-size:16px">→</div>
+          <div style="background:rgba(15,202,219,.06);border:1px solid rgba(15,202,219,.18);padding:16px 14px;text-align:center">
+            <div style="font-size:18px;margin-bottom:6px">📊</div>
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--nn);margin-bottom:4px">Step 4</div>
+            <div style="font-size:10px;color:rgba(245,239,230,.7);line-height:1.5">Load to<br>BigQuery</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:3px">
+          <div style="background:rgba(255,255,255,.022);padding:20px 22px">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(201,168,76,.7);margin-bottom:10px">Step 1 · Department resolution</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.62);line-height:1.82">The pipeline begins with a single call to <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">GET /departments</code> to resolve display names into numeric department IDs. Two departments were targeted: <strong style="color:var(--cream)">American Decorative Arts</strong> and <strong style="color:var(--cream)">Arts of Africa, Oceania, and the Americas</strong>. The American Wing is physically split into North and South — galleries 700–749 (decorative arts, period rooms, the Engelhard Court) and 750–783 (paintings and sculpture) — but the API doesn't expose this division, so we split at fetch time using the <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">GalleryNumber</code> field.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.022);padding:20px 22px">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(31,77,217,.8);margin-bottom:10px">Step 2 · ID collection</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.62);line-height:1.82">Each department was queried via <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">GET /objects?departmentIds={id}</code> to retrieve the full list of object IDs. The API returns all IDs in a single response — no pagination — but provides no object detail at this stage. IDs were deduplicated (a small number of objects appear in multiple departments) before passing to the fetch stage. Total unique IDs: <strong style="color:var(--cream)">28,622</strong>.</p>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:20px">
+          <div style="background:rgba(255,255,255,.022);padding:20px 22px">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,122,26,.8);margin-bottom:10px">Step 3 · Object fetch with checkpoint/resume</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.62);line-height:1.82">There is no bulk-export endpoint. Every object required its own <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">GET /objects/{id}</code> call with a 0.5s inter-request delay. HTTP 403 and 429 responses triggered exponential backoff (30s × attempt, up to 5 retries). Progress was checkpointed every 500 records to disk so the 6-hour run could survive Colab timeouts and resume from the last saved index rather than restarting from zero.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.022);padding:20px 22px">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(15,202,219,.8);margin-bottom:10px">Step 4 · BigQuery load &amp; session join</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.62);line-height:1.82">Collected records were loaded into BigQuery project <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">met-web-roll-up</code>, dataset <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">API-with-user-session-data</code>, table <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">met-objects-with-region-mapping</code>. Two separate tables were created: objects <em>with</em> geographic attribution and objects <em>missing</em> all geographic fields. Session engagement data was then joined on <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">objectID</code>, aggregating views and downloads by <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">geo_country</code> of the visitor session.</p>
+          </div>
+        </div>
+
+        <!-- Region split callout -->
+        <div style="background:rgba(255,255,255,.015);border-left:2px solid rgba(201,168,76,.3);padding:16px 20px">
+          <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(201,168,76,.5);margin-bottom:8px">The region split — a finding in itself</div>
+          <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.97rem;color:rgba(245,239,230,.5);line-height:1.85">Geographic attribution was determined by checking nine API fields: <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">culture</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">country</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">region</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">subregion</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">geographyType</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">city</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">locale</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">locus</code>, <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:2px">excavation</code>. An object is "missing region" only if <em>all nine</em> are blank. This is conservative — many objects with a country but no culture are still counted as having a region. The 1,368 American Wing and 8 Rockefeller objects with zero attribution across all nine fields are rendered as dim, colourless particles in the field — a visible class of institutional absence.</p>
+        </div>
+      </div>
+
+      <!-- ── SECTION II: PARTICLE FIELD ── -->
+      <div style="margin-bottom:56px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:36px;height:36px;border:1px solid rgba(31,77,217,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--am);flex-shrink:0">II</div>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;color:var(--cream)">The Particle Field</h3>
+        </div>
+        <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.6);line-height:1.88;max-width:700px;margin-bottom:18px">Each of the 28,622 particles is a real object. The choice of a particle field over a chart was deliberate: visualisation implies containment — axes, legends, legible scale. This collection resists that. These are not data points. They are holdings. Three.js WebGL renders the orb field; each particle encodes three variables — its regional colour, its opacity (full if imaged, ~18% if not), and its highlight status (a subtle pulse for curatorial highlights). Clicking any orb opens the full object record drawn from the fetched API response.</p>
+        <div style="background:rgba(255,255,255,.015);border-left:2px solid rgba(201,168,76,.25);padding:16px 20px">
+          <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(201,168,76,.45);margin-bottom:8px">On the risograph effect</div>
+          <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.97rem;color:rgba(245,239,230,.48);line-height:1.88">Where the coloured orbs overlap and bleed at the edges of their regional clusters, the field begins to resemble a <strong style="color:rgba(245,239,230,.75);font-style:normal">risograph print</strong> — the layered, slightly misregistered aesthetic of analogue duplication. This was intentional. A risograph requires physical ink, physical paper, physical presence. It cannot reproduce what it cannot touch. The analogy is exact: the MET's digital collection can only show what its photographic infrastructure chose to engage with. The overlap of colours where cultures neighbour each other in the field is not noise — it is the visual argument made spatial.</p>
+        </div>
+      </div>
+
+      <!-- ── SECTION III: COLOUR & VISIBILITY ── -->
+      <div style="margin-bottom:56px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:36px;height:36px;border:1px solid rgba(212,94,60,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--af);flex-shrink:0">III</div>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;color:var(--cream)">Colour as Argument</h3>
+        </div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px 24px;margin-bottom:22px;align-items:flex-start;justify-content:flex-start;padding:16px 18px;background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.06);border-radius:2px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--am);border-radius:50%;box-shadow:0 0 18px var(--am),0 0 6px var(--am)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--am);text-align:center;line-height:1.5">American</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--af);border-radius:50%;box-shadow:0 0 18px var(--af),0 0 6px var(--af)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--af);text-align:center;line-height:1.5">African</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--me);border-radius:50%;box-shadow:0 0 18px var(--me),0 0 6px var(--me)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--me);text-align:center;line-height:1.5">Meso&shy;amer.</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--sa);border-radius:50%;box-shadow:0 0 18px var(--sa),0 0 6px var(--sa)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--sa);text-align:center;line-height:1.5">S. America</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--nn);border-radius:50%;box-shadow:0 0 18px var(--nn),0 0 6px var(--nn)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--nn);text-align:center;line-height:1.5">Indig. N. Am.</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--oc);border-radius:50%;box-shadow:0 0 18px var(--oc),0 0 6px var(--oc)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--oc);text-align:center;line-height:1.5">Oceania</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--as);border-radius:50%;box-shadow:0 0 18px var(--as),0 0 6px var(--as)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--as);text-align:center;line-height:1.5">Asia</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:var(--ot);border-radius:50%;box-shadow:0 0 18px var(--ot),0 0 6px var(--ot)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--ot);text-align:center;line-height:1.5">Other</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:48px"><div style="width:22px;height:22px;background:rgba(255,250,240,.9);border-radius:50%;box-shadow:0 0 18px rgba(255,250,240,.6),0 0 6px rgba(255,250,240,.4)"></div><div style="font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,239,230,.55);text-align:center;line-height:1.5">★ Curatorial</div></div>
+          </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px">
+          <div style="background:rgba(255,255,255,.022);padding:20px 22px">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,239,230,.35);margin-bottom:10px">Why 8 hues, not wing</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.6);line-height:1.82">Colour maps to <em>geographic origin</em>, not institutional wing. This forces attention onto where an object is from, not where it is held. The 8 hues are maximally distinct under deuteranopia simulation. Cobalt and orange sit in high perceptual contrast — critical for distinguishing the American Wing's mostly-visible field from the African collection's mostly-dim one.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.022);padding:20px 22px">
+            <div style="font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,239,230,.35);margin-bottom:10px">Opacity as visibility proxy</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.97rem;color:rgba(245,239,230,.6);line-height:1.82">Objects without a <code style="font-size:10px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:2px">primaryImage</code> URL render at ~18% opacity. This creates a literal visual: the digital collection is bright, the missing collection is a shadow. Looking at the orb field, you see which colour groups are dim before you read a single number. The contrast is not decorative — it is the finding, rendered spatially.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION IV: VIZ CHOICES ── -->
+      <div style="margin-bottom:56px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:36px;height:36px;border:1px solid rgba(15,202,219,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--nn);flex-shrink:0">IV</div>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;color:var(--cream)">Why Each Visualisation</h3>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="background:rgba(255,255,255,.018);border-left:2px solid rgba(201,168,76,.22);padding:16px 22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start">
+            <div><div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)">Horizontal bars</div><div style="font-size:9px;color:rgba(245,239,230,.28);margin-top:3px">Wing comparison</div></div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82;margin:0">Chosen over pie charts because bar length encodes the disparity more directly than arc angle. The 68% vs 12% contrast reads instantly as a gap — you don't have to compute a ratio. The track-and-fill layout also makes the "missing" portion (the grey remainder) a persistent presence.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.018);border-left:2px solid rgba(255,122,26,.22);padding:16px 22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start">
+            <div><div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--af)">Mosaic / treemap</div><div style="font-size:9px;color:rgba(245,239,230,.28);margin-top:3px">Territories of collection</div></div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82;margin:0">Area encodes object count; colour encodes visibility tier. A treemap makes the Asmat case visceral — a large dark tile next to bright smaller ones. The spatial metaphor of "territory" is intentional: these were ethnographic collections built through colonial reach, and the map-like layout holds that history in form.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.018);border-left:2px solid rgba(15,202,219,.22);padding:16px 22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start">
+            <div><div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--nn)">Waffle chart</div><div style="font-size:9px;color:rgba(245,239,230,.28);margin-top:3px">Geographic metadata</div></div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82;margin:0">Each square ≈ 150 objects. The waffle grid makes proportions tactile — you can count the dark squares. Preferred over a stacked bar because it communicates that these are discrete objects, not abstract fractions. The BigQuery split between <em>with-region</em> and <em>missing-region</em> tables maps directly to the two shades in each grid.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.018);border-left:2px solid rgba(31,77,217,.22);padding:16px 22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start">
+            <div><div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--am)">Grouped bars</div><div style="font-size:9px;color:rgba(245,239,230,.28);margin-top:3px">Engagement gap</div></div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82;margin:0">Paired bars — solid for imaged, ghost for un-imaged — make the within-group gap the subject, not between-group differences. Country-level engagement (from the BigQuery <code style="font-size:10px;background:rgba(255,255,255,.05);padding:1px 4px;border-radius:2px">geo_country</code> session join) is surfaced per object in the analytics modal, showing which nations are most affected by each object's digital absence.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.018);border-left:2px solid rgba(126,201,12,.22);padding:16px 22px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start">
+            <div><div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--as)">Lollipop spectrum</div><div style="font-size:9px;color:rgba(245,239,230,.28);margin-top:3px">Visibility ranking</div></div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82;margin:0">Sorting cultures on a single 0–100% axis with dot-size encoding object count makes the bimodal gap impossible to explain away. You cannot attribute it to rarity, importance, or storage status. The Asmat dot — large, at zero — sits directly beside Mexica at 100%. The comparison makes the structural argument without narration.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION V: AESTHETIC ── -->
+      <div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:36px;height:36px;border:1px solid rgba(255,212,0,.28);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--gold);flex-shrink:0">V</div>
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;color:var(--cream)">Aesthetic Choices</h3>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px">
+          <div style="background:rgba(255,255,255,.022);padding:20px">
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,239,230,.3);margin-bottom:10px">Pure black ground</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82">Museum walls are white. This is the inverse — an archive seen in the dark. Pure black makes the particle field feel like a night sky, something vast and systemic. It also makes the dim, un-imaged particles legible: they would vanish against grey.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.022);padding:20px">
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,239,230,.3);margin-bottom:10px">Cormorant Garamond</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82">The editorial serif used for body copy deliberately mirrors the MET's own curatorial register — the language of wall labels and scholarly catalogues. The data it describes is institutional. The typeface acknowledges that authority and subverts it simultaneously.</p>
+          </div>
+          <div style="background:rgba(255,255,255,.022);padding:20px">
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,239,230,.3);margin-bottom:10px">Gold as signal</div>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,239,230,.58);line-height:1.82"><span style="color:var(--gold)">#ffd400</span> is reserved for navigational and structural elements — the loading bar, section markers, the cursor glow, the chapter lines. It is institutional prestige, repurposed to mark the architecture of the piece rather than its content.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
